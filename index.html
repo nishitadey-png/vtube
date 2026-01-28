@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gamer Profile Page</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Teko:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Font Awesome (for icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <!-- Your Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Sticky Navigation Bar -->
+    <nav>
+        <div class="nav-content">
+            <img src="assets/logo.png" alt="Small Logo" class="nav-logo">
+            <ul class="desktop-nav-links">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#streams">Streams</a></li>
+                <li><a href="#footer">Support</a></li>
+            </ul>
+            <div class="nav-right">
+                <a href="#" class="btn btn-primary nav-btn desktop-only">Watch Live <span class="live-dot"></span></a>
+                <!-- UPDATED: Theme toggle with icon inside -->
+                <div class="theme-toggle" id="theme-toggle">
+                    <div class="toggle-circle" id="toggle-circle">
+                        <i class="fas fa-moon" id="theme-icon"></i>
+                    </div>
+                </div>
+                <!-- NEW: Hamburger Menu Button -->
+                <button class="hamburger" id="hamburger-menu" aria-label="Open menu">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- NEW: Mobile Navigation Panel -->
+    <div class="mobile-nav" id="mobile-nav-panel">
+        <a href="#hero">Home</a>
+        <a href="#about">About</a>
+        <a href="#streams">Streams</a>
+        <a href="#footer">Support</a>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="hero" id="hero">
+        <!-- (No changes in this section) -->
+        <div class="hero-content">
+            <img src="assets/logo.png" alt="Gamer Logo" class="logo">
+            <h1>Headline</h1>
+            <p class="subheading">Subheading will be right here</p>
+            <div class="cta-buttons">
+                <a href="#" class="btn btn-primary">Watch Live NOW <span class="live-dot"></span></a>
+                <a href="#" class="btn btn-secondary">Follow My Journey</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="separator"></div>
+
+    <main>
+        <!-- (Sections: About, Streams remain the same) -->
+        <!-- About Section -->
+        <section id="about" class="about-section">
+            <div class="placeholder-circle"></div>
+            <div class="about-text">
+                <h2>About</h2>
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+            </div>
+            <div class="placeholder-circle"></div>
+        </section>
+
+        <!-- Streams Section -->
+        <section id="streams" class="streams-section">
+            <div class="container">
+                <div class="streams-header">
+                    <h2>Don't Miss Out</h2>
+                    <div class="sort-by">
+                        Sort By <i class="fas fa-chevron-down"></i>
+                    </div>
+                </div>
+                <div class="stream-grid">
+                    <!-- Cards here... -->
+                    <div class="stream-card">
+                        <div class="thumbnail"><img src="https://via.placeholder.com/400x225/666666/FFFFFF?text=Thumbnail" alt="Stream Thumbnail"><span class="live-badge">LIVE</span></div>
+                        <div class="card-content">
+                            <p class="date-time">10/10/25 - 8 PM</p>
+                            <h3>Gaming Stream</h3>
+                            <p class="description">An overview of what your fans are going to see in this stream.</p><a href="#" class="watch-button">Watch Now</a>
+                        </div>
+                    </div>
+                    <div class="stream-card">
+                        <div class="thumbnail"><img src="https://via.placeholder.com/400x225/666666/FFFFFF?text=Thumbnail" alt="Stream Thumbnail"><span class="live-badge">LIVE</span></div>
+                        <div class="card-content">
+                            <p class="date-time">10/10/25 - 8 PM</p>
+                            <h3>Gaming Stream</h3>
+                            <p class="description">An overview of what your fans are going to see in this stream.</p><a href="#" class="watch-button">Watch Now</a>
+                        </div>
+                    </div>
+                    <div class="stream-card">
+                        <div class="thumbnail"><img src="https://via.placeholder.com/400x225/666666/FFFFFF?text=Thumbnail" alt="Stream Thumbnail"><span class="live-badge">LIVE</span></div>
+                        <div class="card-content">
+                            <p class="date-time">10/10/25 - 8 PM</p>
+                            <h3>Gaming Stream</h3>
+                            <p class="description">An overview of what your fans are going to see in this stream.</p><a href="#" class="watch-button">Watch Now</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer Section -->
+    <footer class="footer" id="footer">
+        <div class="container">
+            <!-- Connect Section -->
+            <div class="footer-section">
+                <h2>Connect with me</h2>
+                <div class="social-icons">
+                    <!-- UPDATED: Icons are already inside the boxes, as per Font Awesome's standard usage -->
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="#" aria-label="Twitch"><i class="fab fa-twitch"></i></a>
+                    <a href="#" aria-label="Discord"><i class="fab fa-discord"></i></a>
+                </div>
+            </div>
+            <!-- (Other footer sections remain the same) -->
+            <div class="footer-section">
+                <h2>Help me Grow</h2>
+                <p>Support Me With A Small Donation Of</p>
+                <div class="donation-options">
+                    <button class="donation-btn">20$</button>
+                    <button class="donation-btn">30$</button>
+                    <button class="donation-btn">40$</button>
+                    <button class="donation-btn">50$</button>
+                </div>
+            </div>
+             <div class="footer-section wishlist-section">
+                <h2>Checkout My Wishlist</h2>
+                 <div class="wishlist-circles">
+                    <div class="placeholder-circle-small"></div>
+                    <div class="placeholder-circle-small"></div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- NEW: Sticky Watch Live button for Mobile -->
+    <a href="#" class="btn btn-primary sticky-mobile-btn">Watch Live <span class="live-dot"></span></a>
+    
+    <!-- JavaScript for interactivity -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Theme Toggle Functionality ---
+            const themeToggle = document.getElementById('theme-toggle');
+            const toggleCircle = document.getElementById('toggle-circle');
+            const themeIcon = document.getElementById('theme-icon');
+            const body = document.body;
+
+            themeToggle.addEventListener('click', () => {
+                body.classList.toggle('light-mode');
+                toggleCircle.classList.toggle('active');
+
+                if (body.classList.contains('light-mode')) {
+                    themeIcon.classList.remove('fa-moon');
+                    themeIcon.classList.add('fa-sun');
+                } else {
+                    themeIcon.classList.remove('fa-sun');
+                    themeIcon.classList.add('fa-moon');
+                }
+            });
+
+            // --- Mobile Hamburger Menu Functionality ---
+            const hamburger = document.getElementById('hamburger-menu');
+            const mobileNav = document.getElementById('mobile-nav-panel');
+
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('open');
+                mobileNav.classList.toggle('open');
+                body.classList.toggle('no-scroll');
+            });
+            
+            // Close mobile menu when a link is clicked
+            document.querySelectorAll('.mobile-nav a').forEach(link => {
+                link.addEventListener('click', () => {
+                    hamburger.classList.remove('open');
+                    mobileNav.classList.remove('open');
+                    body.classList.remove('no-scroll');
+                });
+            });
+
+            // --- Sticky Nav on Scroll (existing functionality) ---
+            const nav = document.querySelector('nav');
+            const aboutSection = document.getElementById('about');
+
+            window.addEventListener('scroll', function() {
+                const aboutSectionTop = aboutSection.offsetTop;
+                if (window.scrollY > aboutSectionTop - 200) {
+                    nav.classList.add('nav-visible');
+                } else {
+                    nav.classList.remove('nav-visible');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

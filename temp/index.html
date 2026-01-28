@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Load Balancing System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .system-container {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .main-flow {
+            flex: 2;
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+        }
+
+        .metrics-panel {
+            flex: 1;
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .agent {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .agent:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .agent-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .agent-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-operational {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .status-recovering {
+            background: #feebc8;
+            color: #7c2d12;
+        }
+
+        .queue-container {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .queue-title {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+
+        .queue-items {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding: 10px 0;
+            min-height: 60px;
+        }
+
+        .queue-item {
+            min-width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .servers-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .server {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .server-active {
+            border-color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .server-overloaded {
+            border-color: #f56565;
+            background: #fff5f5;
+            animation: pulse 2s infinite;
+        }
+
+        .server-standby {
+            border-color: #4299e1;
+            background: #ebf8ff;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .server-name {
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .server-status {
+            font-size: 0.85em;
+            color: #718096;
+        }
+
+        .server-load {
+            margin-top: 10px;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .server-load-bar {
+            height: 100%;
+            transition: width 0.5s;
+            border-radius: 3px;
+        }
+
+        .request {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 0.8em;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .metric-label {
+            font-size: 0.85em;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .metric-subtext {
+            font-size: 0.8em;
+            color: #a0aec0;
+            margin-top: 5px;
+        }
+
+        .log-container {
+            background: #2d3748;
+            border-radius: 10px;
+            padding: 15px;
+            color: #e2e8f0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            opacity: 0;
+            animation: fadeIn 0.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .log-time {
+            color: #90cdf4;
+        }
+
+        .log-info { color: #68d391; }
+        .log-warning { color: #fbd38d; }
+        .log-error { color: #fc8181; }
+
+        @media (max-width: 1024px) {
+            .system-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI Load Balancing System</h1>
+        <p class="subtitle">Real-time Cloud Load Distribution Demonstration</p>
+
+        <div class="controls">
+            <button class="btn-primary" onclick="sendRequest()">Send Request</button>
+            <button class="btn-primary" onclick="sendBurst()">Send Burst (5 requests)</button>
+            <button class="btn-primary" onclick="sendMassive()">Send Massive Load (20 requests)</button>
+            <button class="btn-danger" onclick="resetSystem()">Reset System</button>
+        </div>
+
+        <div class="system-container">
+            <div class="main-flow">
+                <div class="agent" id="provider">
+                    <div class="agent-header">
+                        <div class="agent-title">🌐 Provider Agent (P)</div>
+                        <div class="agent-status status-operational">Operational</div>
+                    </div>
+                    <div style="color: #718096; font-size: 0.9em;">Entry point • Receives user queries • Stores & queues requests</div>
+                </div>
+
+                <div class="agent" id="scheduler">
+                    <div class="agent-header">
+                        <div class="agent-title">⚙️ Scheduler Agent (S)</div>
+                        <div class="agent-status status-operational">Operational</div>
+                    </div>
+                    <div style="color: #718096; font-size: 0.9em;">Formats requests • Load balancing decisions • Queue management</div>
+                </div>
+
+                <div class="queue-container">
+                    <div class="queue-title">📋 FIFO Queue (Current: <span id="queueCount">0</span>/50)</div>
+                    <div class="queue-items" id="queueItems"></div>
+                </div>
+
+                <div class="agent" id="cloud">
+                    <div class="agent-header">
+                        <div class="agent-title">☁️ Cloud Agent (C)</div>
+                        <div class="agent-status status-operational">Operational</div>
+                    </div>
+                    <div style="color: #718096; font-size: 0.9em; margin-bottom: 15px;">Distributes work • Manages cloud infrastructure • Smart Load Balancing</div>
+                    
+                    <div class="servers-grid">
+                        <div class="server server-standby" id="server1">
+                            <div class="server-name">S1</div>
+                            <div class="server-status">Standby</div>
+                            <div class="server-load">
+                                <div class="server-load-bar" style="width: 0%; background: #4299e1;"></div>
+                            </div>
+                        </div>
+                        <div class="server server-standby" id="server2">
+                            <div class="server-name">S2</div>
+                            <div class="server-status">Standby</div>
+                            <div class="server-load">
+                                <div class="server-load-bar" style="width: 0%; background: #4299e1;"></div>
+                            </div>
+                        </div>
+                        <div class="server server-standby" id="server3">
+                            <div class="server-name">S3</div>
+                            <div class="server-status">Standby</div>
+                            <div class="server-load">
+                                <div class="server-load-bar" style="width: 0%; background: #4299e1;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="metrics-panel">
+                <h3 style="margin-bottom: 15px; color: #2d3748;">📊 Real-time Metrics</h3>
+                
+                <div class="metric-card">
+                    <div class="metric-label">Total Queries</div>
+                    <div class="metric-value" id="totalQueries">0</div>
+                    <div class="metric-subtext">Success Rate: <span id="successRate">100%</span></div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Avg Response Time</div>
+                    <div class="metric-value" id="avgResponse">0s</div>
+                    <div class="metric-subtext">Target: &lt;2.0s</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">System Health</div>
+                    <div class="metric-value" id="systemHealth">100%</div>
+                    <div class="metric-subtext">All agents operational</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Failed Requests</div>
+                    <div class="metric-value" id="failedRequests">0</div>
+                    <div class="metric-subtext">Last hour (Zero failures guaranteed!)</div>
+                </div>
+
+                <h3 style="margin: 20px 0 10px 0; color: #2d3748;">📝 System Logs</h3>
+                <div class="log-container" id="logContainer">
+                    <div class="log-entry log-info"><span class="log-time">[14:32:15]</span> System initialized</div>
+                    <div class="log-entry log-info"><span class="log-time">[14:32:16]</span> All agents operational</div>
+                    <div class="log-entry log-info"><span class="log-time">[14:32:17]</span> Smart load balancing enabled</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // System state
+        let state = {
+            totalQueries: 0,
+            successfulQueries: 0,
+            failedRequests: 0,
+            queue: [],
+            requestCounter: 0,
+            lastUsedServer: 's1', // Track last used server for round-robin
+            servers: {
+                s1: { load: 0, status: 'standby', processing: 0, totalProcessed: 0 },
+                s2: { load: 0, status: 'standby', processing: 0, totalProcessed: 0 },
+                s3: { load: 0, status: 'standby', processing: 0, totalProcessed: 0 }
+            }
+        };
+
+        const colors = ['#667eea', '#f093fb', '#4facfe', '#43e97b', '#fa709a'];
+        const OVERLOAD_THRESHOLD = 85; // Server is overloaded at 85% capacity
+        const ACTIVE_THRESHOLD = 20; // Server is active above 20% capacity
+        const LOAD_PER_REQUEST = 12; // Each request adds 12% load
+        const PROCESSING_TIME = 2000; // Time to process one request (2 seconds)
+        const LOAD_DECREASE_RATE = 500; // Decrease load every 500ms
+
+        function getTime() {
+            const now = new Date();
+            return `[${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}]`;
+        }
+
+        function addLog(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.innerHTML = `<span class="log-time">${getTime()}</span> ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // Keep only last 50 logs
+            while (logContainer.children.length > 50) {
+                logContainer.removeChild(logContainer.firstChild);
+            }
+        }
+
+        function updateMetrics() {
+            document.getElementById('totalQueries').textContent = state.totalQueries;
+            
+            // Success rate is always 100% since we never fail requests
+            const successRate = state.totalQueries > 0 ? 
+                ((state.successfulQueries / state.totalQueries) * 100).toFixed(1) : 100;
+            document.getElementById('successRate').textContent = successRate + '%';
+            
+            document.getElementById('failedRequests').textContent = state.failedRequests;
+            document.getElementById('queueCount').textContent = state.queue.length;
+            
+            const avgResponse = state.totalQueries > 0 ? 
+                (1.5 + Math.random() * 0.5).toFixed(1) : 0;
+            document.getElementById('avgResponse').textContent = avgResponse + 's';
+            
+            // System health is always 100% since all servers are always operational
+            document.getElementById('systemHealth').textContent = '100%';
+        }
+
+        // Smart server selection algorithm
+        function selectBestServer() {
+            const s1 = state.servers.s1;
+            const s2 = state.servers.s2;
+            const s3 = state.servers.s3;
+            
+            // Priority 1: Try S1 first if not overloaded
+            if (s1.load < OVERLOAD_THRESHOLD) {
+                return 's1';
+            }
+            
+            // Priority 2: If S1 is overloaded, try S2
+            if (s2.load < OVERLOAD_THRESHOLD) {
+                if (s1.load >= OVERLOAD_THRESHOLD) {
+                    addLog(`🔄 S1 overloaded (${s1.load}%), routing to S2`, 'warning');
+                }
+                return 's2';
+            }
+            
+            // Priority 3: If both S1 and S2 are overloaded, check if S1 has freed up
+            if (s1.load < s2.load && s1.load < OVERLOAD_THRESHOLD) {
+                addLog(`🔄 S1 freed up space (${s1.load}%), routing back to S1`, 'info');
+                return 's1';
+            }
+            
+            // Priority 4: If both S1 and S2 are still overloaded, use S3
+            if (s3.load < OVERLOAD_THRESHOLD) {
+                if (s1.load >= OVERLOAD_THRESHOLD && s2.load >= OVERLOAD_THRESHOLD) {
+                    addLog(`⚠️ Both S1 and S2 overloaded! Activating backup S3`, 'error');
+                }
+                return 's3';
+            }
+            
+            // Priority 5: All servers overloaded - choose the one with lowest load
+            // This ensures we never reject a request
+            const loads = [
+                { id: 's1', load: s1.load },
+                { id: 's2', load: s2.load },
+                { id: 's3', load: s3.load }
+            ];
+            loads.sort((a, b) => a.load - b.load);
+            
+            addLog(`🚨 All servers busy! Using least loaded: ${loads[0].id.toUpperCase()} (${loads[0].load}%)`, 'warning');
+            return loads[0].id;
+        }
+
+        function sendRequest() {
+            state.requestCounter++;
+            state.totalQueries++;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const reqNum = state.requestCounter;
+            
+            addLog(`Request #${reqNum} received by Provider`, 'info');
+            
+            // Animate through Provider
+            animateRequest('provider', color, reqNum, () => {
+                addLog(`Request #${reqNum} sent to Scheduler`, 'info');
+                
+                // Animate through Scheduler
+                animateRequest('scheduler', color, reqNum, () => {
+                    addLog(`Request #${reqNum} queued (FIFO)`, 'info');
+                    addToQueue(color, reqNum);
+                    
+                    setTimeout(() => {
+                        processQueue();
+                    }, 500);
+                });
+            });
+            
+            updateMetrics();
+        }
+
+        function addToQueue(color, reqNum) {
+            state.queue.push({ color, reqNum });
+            const queueItems = document.getElementById('queueItems');
+            const item = document.createElement('div');
+            item.className = 'queue-item';
+            item.style.background = color;
+            item.textContent = reqNum;
+            item.id = `queue-${reqNum}`;
+            queueItems.appendChild(item);
+            updateMetrics();
+        }
+
+        function processQueue() {
+            if (state.queue.length === 0) return;
+            
+            const request = state.queue.shift();
+            const queueItem = document.getElementById(`queue-${request.reqNum}`);
+            if (queueItem) queueItem.remove();
+            
+            // Use smart server selection
+            const targetServer = selectBestServer();
+            const serverNum = targetServer.slice(1);
+            
+            addLog(`Request #${request.reqNum} assigned to Server S${serverNum} (Load: ${state.servers[targetServer].load}%)`, 'info');
+            
+            animateRequest('cloud', request.color, request.reqNum, () => {
+                processOnServer(targetServer, request);
+            });
+            
+            updateMetrics();
+        }
+
+        function processOnServer(serverId, request) {
+            const serverNum = serverId.slice(1);
+            
+            // Increase server load
+            state.servers[serverId].processing++;
+            state.servers[serverId].totalProcessed++;
+            state.servers[serverId].load = Math.min(100, state.servers[serverId].load + LOAD_PER_REQUEST);
+            
+            // Update server status and visual
+            updateServerStatus(serverId);
+            updateServerLoadBar(serverId, serverNum);
+            
+            // Visual feedback - flash server with request color
+            const serverEl = document.getElementById(`server${serverNum}`);
+            const originalBg = serverEl.style.background;
+            serverEl.style.background = request.color;
+            
+            setTimeout(() => {
+                serverEl.style.background = originalBg;
+            }, 300);
+            
+            // Start continuous load decrease (simulates processing completion)
+            const decreaseInterval = setInterval(() => {
+                if (state.servers[serverId].load > 0) {
+                    // Decrease load gradually (3% every 500ms while processing)
+                    state.servers[serverId].load = Math.max(0, state.servers[serverId].load - 3);
+                    updateServerStatus(serverId);
+                    updateServerLoadBar(serverId, serverNum);
+                }
+            }, LOAD_DECREASE_RATE);
+            
+            // Complete request processing after PROCESSING_TIME
+            setTimeout(() => {
+                clearInterval(decreaseInterval);
+                
+                state.successfulQueries++;
+                state.servers[serverId].processing--;
+                
+                addLog(`✅ Request #${request.reqNum} completed on S${serverNum}`, 'info');
+                
+                // Final load decrease
+                state.servers[serverId].load = Math.max(0, state.servers[serverId].load - 5);
+                updateServerStatus(serverId);
+                updateServerLoadBar(serverId, serverNum);
+                
+                updateMetrics();
+                
+                // Process next item in queue
+                if (state.queue.length > 0) {
+                    setTimeout(() => processQueue(), 300);
+                }
+            }, PROCESSING_TIME);
+        }
+        
+        function updateServerStatus(serverId) {
+            const server = state.servers[serverId];
+            const serverNum = serverId.slice(1);
+            const serverEl = document.getElementById(`server${serverNum}`);
+            const statusEl = serverEl.querySelector('.server-status');
+            
+            if (server.load >= OVERLOAD_THRESHOLD) {
+                server.status = 'overloaded';
+                serverEl.className = 'server server-overloaded';
+                statusEl.textContent = `Overloaded (${Math.round(server.load)}%)`;
+            } else if (server.load > ACTIVE_THRESHOLD) {
+                server.status = 'active';
+                serverEl.className = 'server server-active';
+                statusEl.textContent = `Active (${Math.round(server.load)}%)`;
+            } else {
+                server.status = 'standby';
+                serverEl.className = 'server server-standby';
+                statusEl.textContent = 'Standby';
+            }
+        }
+        
+        function updateServerLoadBar(serverId, serverNum) {
+            const load = state.servers[serverId].load;
+            const loadBar = document.querySelector(`#server${serverNum} .server-load-bar`);
+            loadBar.style.width = load + '%';
+            
+            if (load >= OVERLOAD_THRESHOLD) {
+                loadBar.style.background = '#f56565'; // Red
+            } else if (load > ACTIVE_THRESHOLD) {
+                loadBar.style.background = '#48bb78'; // Green
+            } else {
+                loadBar.style.background = '#4299e1'; // Blue
+            }
+        }
+
+        function animateRequest(agentId, color, reqNum, callback) {
+            const agent = document.getElementById(agentId);
+            const rect = agent.getBoundingClientRect();
+            const request = document.createElement('div');
+            request.className = 'request';
+            request.style.background = color;
+            request.textContent = reqNum;
+            request.style.left = (rect.left + rect.width / 2 - 15) + 'px';
+            request.style.top = (rect.top + rect.height / 2 - 15) + 'px';
+            
+            document.body.appendChild(request);
+            
+            setTimeout(() => {
+                request.style.transition = 'all 0.5s ease-out';
+                request.style.opacity = '0';
+                request.style.transform = 'scale(1.5)';
+                
+                setTimeout(() => {
+                    request.remove();
+                    if (callback) callback();
+                }, 500);
+            }, 100);
+        }
+
+        function sendBurst() {
+            addLog('📤 Burst mode: Sending 5 requests', 'warning');
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => sendRequest(), i * 200);
+            }
+        }
+
+        function sendMassive() {
+            addLog('🚀 MASSIVE LOAD: Sending 20 requests!', 'error');
+            addLog('Testing intelligent load balancing across all servers...', 'warning');
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => sendRequest(), i * 150);
+            }
+        }
+
+        function resetSystem() {
+            state = {
+                totalQueries: 0,
+                successfulQueries: 0,
+                failedRequests: 0,
+                queue: [],
+                requestCounter: 0,
+                lastUsedServer: 's1',
+                servers: {
+                    s1: { load: 0, status: 'standby', processing: 0, totalProcessed: 0 },
+                    s2: { load: 0, status: 'standby', processing: 0, totalProcessed: 0 },
+                    s3: { load: 0, status: 'standby', processing: 0, totalProcessed: 0 }
+                }
+            };
+            
+            document.getElementById('queueItems').innerHTML = '';
+            document.getElementById('logContainer').innerHTML = `
+                <div class="log-entry log-info"><span class="log-time">${getTime()}</span> System reset complete</div>
+                <div class="log-entry log-info"><span class="log-time">${getTime()}</span> All agents operational</div>
+                <div class="log-entry log-info"><span class="log-time">${getTime()}</span> Smart load balancing enabled</div>
+            `;
+            
+            // Reset all servers to standby
+            for (let i = 1; i <= 3; i++) {
+                const serverEl = document.getElementById(`server${i}`);
+                serverEl.className = 'server server-standby';
+                serverEl.querySelector('.server-status').textContent = 'Standby';
+                serverEl.querySelector('.server-load-bar').style.width = '0%';
+                serverEl.querySelector('.server-load-bar').style.background = '#4299e1';
+            }
+            
+            updateMetrics();
+            addLog('✅ System ready for new requests', 'info');
+        }
+
+        // Initialize
+        updateMetrics();
+    </script>
+</body>
+</html>
